@@ -118,8 +118,9 @@ jobs:
             echo "::error::Smoke suite ran zero tests — the live gate proved nothing (DB down? wrong path?)."
             exit 1
           fi
-          if grep -qE "^=+ .*[0-9]+ skipped" smoke-run.log \
-             && ! grep -qE "[0-9]+ (passed|failed|error)" smoke-run.log; then
+          skipped_only=$(grep -E "^[=[:space:]]*[0-9]+ skipped([[:space:]]|$)" smoke-run.log || true)
+          if [ -n "$skipped_only" ] \
+             && ! grep -qE "^[=[:space:]]*[0-9]+ (passed|failed|error)([,:[:space:]]|$)" smoke-run.log; then
             echo "::error::Every smoke test skipped — the live gate proved nothing (CUBRID_TEST_URL not honoured?)."
             exit 1
           fi
